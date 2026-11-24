@@ -151,16 +151,23 @@ blockers. Set `status: READY` (or `KILLED`) only when the gate passes.
 - **Kill is allowed.** Do not manufacture a `go` to keep the process moving.
 - **Do not interview for facts.** If a fact is in a document, a repo, or a public
   source, find it. Ask only what only the user can decide.
-- **Do not use the full pack for a Type 2 decision.** A one-page memo is enough.
+- **Do not use the full pack for a Type 2 decision.** Use
+  `references/type-2-memo-template.md` and write
+  `decisions/MEMO-<slug>.md`; the memo is the artifact, not a miniature dossier.
 
 ## Output
 
 ```text
 architecture/<slug>/
 ├── 00-frame.md
+├── decisions/
+│   └── MEMO-<slug>.md          # Type 2 only
 └── registers/
     └── concerns.md
 ```
+
+For a Type 2 decision, also write `decisions/MEMO-<slug>.md` from
+`references/type-2-memo-template.md`.
 
 `00-frame.md` carries `status`, `schema_version`, `slug`, `updated`, the problem
 statement, outcomes, non-goals, known constraints, assumptions, the decision

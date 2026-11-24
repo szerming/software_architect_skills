@@ -33,6 +33,25 @@ Reuse EGM's `comprehension`, `style`, and `structural` lenses unchanged for
 document quality. Do **not** use `implementation-readiness` at the front end; it
 pushes toward over-specification before the drivers are settled.
 
+## Document-quality track
+
+The six lenses above audit decision quality, not prose. For a human-facing
+artifact, also run a separate `doc-coherence` audit in fresh context. It reads the
+artifact cold, reconstructs its argument, and diffs that reconstruction against
+the author's argument map. It is not a seventh decision lens; it is a separate
+track.
+
+- Use `doc-coherence` `audit` mode on a README, frame, dossier, ADR, research
+  note, or handoff.
+- Use `doc-coherence` `shape` mode before drafting a new human-facing artifact.
+- Save the argument map as `<artifact>.argument.md` and the review as
+  `<artifact>.coherence-review.md`.
+- Run `argument_lint.py` on the map. It checks the contract, not the argument.
+
+If EGM's `comprehension`, `style`, or `structural` lenses are available, use them
+for the naive-reader and copy-edit passes. `doc-coherence` owns the argument
+reconstruction.
+
 ## Preconditions
 
 - A target artifact that exists and is substantial enough to review.
@@ -129,8 +148,9 @@ Save to `reviews/<YYYY-MM-DD>-<stage>-<lens>.md` with:
 - **No same-context review.** If the harness cannot isolate, stop.
 - **Cite the location.** A finding without a section, table row, or line is not
   actionable.
-- **Do not review style unless the lens is style.** The front-end lenses are about
-  decision quality, not prose.
+- **Do not review style unless the lens is style.** The six front-end lenses are
+  about decision quality, not prose. For argument coherence, use the separate
+  `doc-coherence` track; do not turn a decision lens into a copy edit.
 - **Do not rubber-stamp.** A clean review that has not tried to falsify the
   artifact is a failure of the lens.
 

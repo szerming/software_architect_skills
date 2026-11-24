@@ -24,7 +24,7 @@ architecture/<slug>/
 │   ├── uncertainty.md          # ASM / RSK / Q / REV
 │   └── evidence.jsonl          # EVD ledger, one JSON object per line
 └── reviews/
-    └── <YYYY-MM-DD>-<lens>.md  # arch-review output
+    └── <YYYY-MM-DD>-<stage>-<lens>.md  # arch-review or doc-coherence output
 ```
 
 A skill may create a missing directory. It must never overwrite an existing
@@ -130,7 +130,8 @@ A stage skill follows the same five-step close-out:
    section by hand.
 3. Run the stage's review lens(es) via `arch-review`, in fresh context. Pass the
    artifact, its upstream artifacts, and `registers/evidence.jsonl` as the
-   `GoldfishContext`.
+   `GoldfishContext`. For a human-facing artifact, also run the `doc-coherence`
+   audit and save the record under `reviews/`.
 4. Resolve findings. Do not silently drop a blocker; either fix it or record it
    as an open question with an owner in `registers/uncertainty.md`.
 5. Only then set `status: READY` and report the artifact path.
@@ -152,6 +153,7 @@ well.
 | Background evidence gathering | `research` (mattpocock) | Dispatch a background agent; require primary sources and a cited note |
 | Uncertainty retirement | `prototype`, `research`, `wayfinder` tickets | Every `ASM` names the ticket/spike that retires it |
 | Stateless adversarial review | `egm-review-loop` / `egm-review` | Pass the artifact as `TargetFile` and the pack's lens prompts as `Reviewers` |
+| Argument coherence | `doc-coherence` (this pack) | Run on a human-facing artifact before `READY`; write `<artifact>.argument.md` and a fresh-context review |
 | Long-horizon route-finding | `wayfinder` (mattpocock) | Map issue + `research` / `prototype` / `grilling` / `task` tickets |
 | Downstream implementation design | `egm-draft`, `to-spec`, Spec Kit `plan` | Feed `ARCH-CONTEXT.md`, not the raw conversation |
 | Coding standards, TDD, code review | downstream skills | Out of scope for this pack |
@@ -177,6 +179,28 @@ context each. Goldfish findings are advisory until the Elephant categorises each
 as `ACCEPT`, `CONTEST`, or `DEFER`. Never apply a Goldfish fix without the
 architect's approval on a Type 1 decision.
 
+### 7.1 Document-coherence track
+
+The six front-end lenses audit decision quality, not prose. A human-facing
+artifact also needs an argument-coherence review:
+
+1. Write `<artifact>.argument.md` from `doc-coherence`'s argument-map template.
+   It records the thesis, the premises, the warrant for each link, one job per
+   section, the load-bearing terms, any contradictions, and the falsifier.
+2. Run `doc-coherence` `audit` in fresh context. The reviewer reads only the
+   artifact and the audience prerequisites, reconstructs the argument, and diffs
+   that reconstruction against the map. It writes
+   `<artifact>.coherence-review.md`.
+3. Run the structural check:
+   `python3 <pack>/skills/_shared/scripts/argument_lint.py <artifact>.argument.md`.
+   It checks the map and review-record contract, not whether the argument is good.
+4. Resolve each finding. A `BLOCKER` or `MAJOR` keeps the review `FAIL`. A `DEFER`
+   needs an owner and a date.
+
+This track is separate from the decision lenses. A document can pass all six
+lenses and still fail coherence; a document can pass coherence and still make a
+bad decision. Run both for a Type 1 artifact.
+
 ## 8. Pacing and reversibility
 
 Not every engagement needs every stage. Classify the decision before choosing
@@ -185,7 +209,7 @@ ceremony:
 | Decision type | Test | Treatment |
 | --- | --- | --- |
 | **Type 1 — one-way door** | Expensive or impossible to reverse in 12 months; data ownership, vendor contract, security boundary, public API | Full pack: frame → drivers → shapes → stack → decide, all lenses, architect sign-off |
-| **Type 2 — two-way door** | Reversible within a sprint or quarter at modest cost | `arch-frame` + a one-page memo with two options, a recommendation, and a review date. Skip the dossier |
+| **Type 2 — two-way door** | Reversible within a sprint or quarter at modest cost | `arch-frame` + `decisions/MEMO-<slug>.md` from `arch-frame/references/type-2-memo-template.md`: two options, a recommendation, and a review date. Skip the dossier |
 | **Migration** | Reversible but costly; needs a planned migration | Frame, drivers, shapes, and a lighter stack dossier; ADR with a migration budget |
 
 Practice:
